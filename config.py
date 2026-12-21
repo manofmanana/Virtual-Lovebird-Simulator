@@ -1,4 +1,5 @@
 """Constants shared by every part of the game."""
+
 import sys
 
 # True when running in the browser (pygbag compiles Python to WebAssembly via Emscripten)
@@ -16,10 +17,10 @@ FONT_MEDIUM = f"{ASSETS}/fonts/Fredoka-Medium.ttf"
 FONT_BOLD = f"{ASSETS}/fonts/Fredoka-SemiBold.ttf"
 
 # UI palette
-ACCENT = (255, 201, 60)    # Mango gold
-INK = (34, 24, 18)         # dark brown used for panels and text on light cards
-MUTED = (110, 96, 86)      # secondary text on light cards
-SOFT = (226, 214, 200)     # secondary text on dark panels
+ACCENT = (255, 201, 60)  # Mango gold
+INK = (34, 24, 18)  # dark brown used for panels and text on light cards
+MUTED = (110, 96, 86)  # secondary text on light cards
+SOFT = (226, 214, 200)  # secondary text on dark panels
 
 # Colors
 WHITE = (255, 255, 255)
@@ -38,9 +39,9 @@ SILVER = (192, 192, 192)
 
 # Sky gradients for the day/night cycle
 GRADIENT_START = (135, 206, 235)  # sky blue
-GRADIENT_END = (70, 130, 180)     # steel blue
-NIGHT_START = (25, 25, 112)       # midnight blue
-NIGHT_END = (72, 61, 139)         # dark slate blue
+GRADIENT_END = (70, 130, 180)  # steel blue
+NIGHT_START = (25, 25, 112)  # midnight blue
+NIGHT_END = (72, 61, 139)  # dark slate blue
 
 # A brand-new Mango
 DEFAULT_STATE = {

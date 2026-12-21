@@ -2,12 +2,14 @@
 
 Provides APIHandler for weather and bird facts used by the game.
 """
-import time
+
 import random
+import time
+
 
 class APIHandler:
     """Handle external API calls for weather, time, and bird facts."""
-    
+
     def __init__(self):
         self.weather_data = None
         self.bird_fact = None
@@ -15,7 +17,7 @@ class APIHandler:
         self.last_bird_fact_update = 0
         self.weather_update_interval = 1800  # 30 minutes
         self.bird_fact_update_interval = 3600  # 1 hour
-    
+
     def get_weather(self):
         """Get current weather data (using a free weather API).
 
@@ -31,7 +33,7 @@ class APIHandler:
                 self.weather_data = {
                     "temperature": temperature,
                     "condition": condition,
-                    "description": f"{condition.title()} weather, {temperature}°C"
+                    "description": f"{condition.title()} weather, {temperature}°C",
                 }
                 self.last_weather_update = current_time
             except Exception as e:
@@ -39,7 +41,7 @@ class APIHandler:
                 self.weather_data = {
                     "temperature": 20,
                     "condition": "sunny",
-                    "description": "Sunny weather, 20°C"
+                    "description": "Sunny weather, 20°C",
                 }
         return self.weather_data
 
@@ -61,7 +63,7 @@ class APIHandler:
                     "They can fly up to 35 miles per hour!",
                     "Lovebirds have excellent color vision!",
                     "They communicate through various chirps and calls!",
-                    "These birds are known for their playful personalities!"
+                    "These birds are known for their playful personalities!",
                 ]
                 self.bird_fact = random.choice(bird_facts)
                 self.last_bird_fact_update = current_time

@@ -2,6 +2,7 @@
 
 Finishing makes Mango happier and calms down any misbehaving.
 """
+
 import math
 import os
 import random
@@ -27,8 +28,15 @@ async def play_tickle_minigame(game):
     def reset():
         game.effects.clear()
         game.particle_system.clear()
-        return {"x": SCREEN_WIDTH / 2, "y": SCREEN_HEIGHT / 2, "vx": 0.0, "vy": 0.0,
-                "tickles": 0, "started": False, "done": False}
+        return {
+            "x": SCREEN_WIDTH / 2,
+            "y": SCREEN_HEIGHT / 2,
+            "vx": 0.0,
+            "vy": 0.0,
+            "tickles": 0,
+            "started": False,
+            "done": False,
+        }
 
     s = reset()
 
@@ -39,12 +47,16 @@ async def play_tickle_minigame(game):
 
     def draw():
         game.draw_background("hub")
-        blit_text(game.screen, game.title_font, "Tickle Mango!", WHITE, center=(SCREEN_WIDTH // 2, 48))
+        blit_text(
+            game.screen, game.title_font, "Tickle Mango!", WHITE, center=(SCREEN_WIDTH // 2, 48)
+        )
 
         if s["started"] and not s["done"] and flying:
             sprite = flying
         else:
-            mood_sprite = game.mango_sprites.get(game.get_mango_mood()) or game.mango_sprites.get("idle")
+            mood_sprite = game.mango_sprites.get(game.get_mango_mood()) or game.mango_sprites.get(
+                "idle"
+            )
             sprite = pygame.transform.smoothscale(mood_sprite, MANGO_SIZE) if mood_sprite else None
         if sprite:
             game.screen.blit(sprite, mango_rect())
@@ -57,15 +69,33 @@ async def play_tickle_minigame(game):
 
         if not s["started"]:
             if eric:
-                game.screen.blit(eric, eric.get_rect(bottomright=(SCREEN_WIDTH + 40, SCREEN_HEIGHT + 60)))
-            draw_message_panel(game, "Tickle Mango!", [
-                f"Tap Mango {TARGET} times to tickle him.", "He zooms around once you start!",
-                "Tap or press SPACE to start"], size=(520, 230))
+                game.screen.blit(
+                    eric, eric.get_rect(bottomright=(SCREEN_WIDTH + 40, SCREEN_HEIGHT + 60))
+                )
+            draw_message_panel(
+                game,
+                "Tickle Mango!",
+                [
+                    f"Tap Mango {TARGET} times to tickle him.",
+                    "He zooms around once you start!",
+                    "Tap or press SPACE to start",
+                ],
+                size=(520, 230),
+            )
         elif s["done"]:
-            draw_message_panel(game, "Hee hee!", ["Mango is giggling!", "Tap or press R to play again"])
+            draw_message_panel(
+                game, "Hee hee!", ["Mango is giggling!", "Tap or press R to play again"]
+            )
         else:
-            pill(game.screen, game.font, f"Tickles  {s['tickles']}/{TARGET}", WHITE, alpha=180, pad=(20, 10),
-                 topright=(SCREEN_WIDTH - 20, 20))
+            pill(
+                game.screen,
+                game.font,
+                f"Tickles  {s['tickles']}/{TARGET}",
+                WHITE,
+                alpha=180,
+                pad=(20, 10),
+                topright=(SCREEN_WIDTH - 20, 20),
+            )
 
     draw()
     await game.fade(fade_in=True)
@@ -92,7 +122,9 @@ async def play_tickle_minigame(game):
                 elif mango_rect().collidepoint(event.pos):
                     s["tickles"] += 1
                     game.particle_system.add_button_effect(*event.pos, "tickle")
-                    game.effects.float_text(game.large_font, "+1", (event.pos[0], event.pos[1] - 30), (255, 140, 200))
+                    game.effects.float_text(
+                        game.large_font, "+1", (event.pos[0], event.pos[1] - 30), (255, 140, 200)
+                    )
                     game.audio.play_sfx("chirp")
                     if s["tickles"] >= TARGET:
                         s["done"] = True

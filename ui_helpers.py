@@ -3,6 +3,7 @@
 Everything that's expensive to build (shadows, translucent panels, rendered text) is cached,
 because phones running the browser version have little CPU to spare.
 """
+
 import pygame
 
 from config import ACCENT, INK, MUTED, WHITE
@@ -88,8 +89,17 @@ def draw_modern_button(game, rect, label, color, hover_color=None, text_color=WH
     depth = 1 if pressed else 4
     base = _lighter(color, 0.12) if hover else color
 
-    draw_shadow(game.screen, rect, radius=14, strength=70 if pressed else 110, spread=8, offset=(0, 4 if pressed else 7))
-    pygame.draw.rect(game.screen, _darker(color, 0.28), face.move(0, depth), border_radius=14)  # the button's "side"
+    draw_shadow(
+        game.screen,
+        rect,
+        radius=14,
+        strength=70 if pressed else 110,
+        spread=8,
+        offset=(0, 4 if pressed else 7),
+    )
+    pygame.draw.rect(
+        game.screen, _darker(color, 0.28), face.move(0, depth), border_radius=14
+    )  # the button's "side"
     pygame.draw.rect(game.screen, base, face, border_radius=14)
     highlight = face.inflate(-6, -face.h // 2)
     highlight.top = face.top + 3
@@ -138,9 +148,24 @@ def draw_message_panel(game, title, lines, border=ACCENT, size=(500, 220)):
     panel.center = (game.screen.get_width() // 2, game.screen.get_height() // 2)
     draw_shadow(game.screen, panel, radius=26, strength=140, spread=16, offset=(0, 10))
     pygame.draw.rect(game.screen, (253, 250, 244), panel, border_radius=26)
-    pygame.draw.rect(game.screen, border, (panel.x, panel.y, panel.w, 8), border_top_left_radius=26, border_top_right_radius=26)
-    blit_text(game.screen, game.title_font, title, INK, shadow=False, center=(panel.centerx, panel.y + 52))
+    pygame.draw.rect(
+        game.screen,
+        border,
+        (panel.x, panel.y, panel.w, 8),
+        border_top_left_radius=26,
+        border_top_right_radius=26,
+    )
+    blit_text(
+        game.screen, game.title_font, title, INK, shadow=False, center=(panel.centerx, panel.y + 52)
+    )
     for i, line in enumerate(lines):
         color = MUTED if i < len(lines) - 1 or len(lines) == 1 else (186, 110, 20)
-        blit_text(game.screen, game.font, line, color, shadow=False, center=(panel.centerx, panel.y + 105 + i * 34))
+        blit_text(
+            game.screen,
+            game.font,
+            line,
+            color,
+            shadow=False,
+            center=(panel.centerx, panel.y + 105 + i * 34),
+        )
     return panel

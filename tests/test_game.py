@@ -1,4 +1,5 @@
 """Play the hub and each mini-game headlessly with scripted input."""
+
 import asyncio
 import json
 import sys
@@ -50,6 +51,7 @@ def run(coroutine):
 
 
 # ---------- Hub ----------
+
 
 def button_center(label):
     return next(rect.center for rect, action in hub_ui.action_buttons() if action[0] == label)
@@ -103,6 +105,7 @@ def test_volume_slider_saves_settings(game):
 
 # ---------- Mini-games ----------
 
+
 def test_flappy_start_crash_and_leave(game, monkeypatch):
     saved = []
     monkeypatch.setattr(game, "save_score", saved.append)
@@ -134,7 +137,12 @@ def test_feed_catching_seeds_fills_mango_up(game, monkeypatch):
     # drop every seed right on top of Mango, quickly
     monkeypatch.setattr(feed_minigame.random, "randint", lambda a, b: SCREEN_WIDTH // 2)
     monkeypatch.setattr(feed_minigame, "SEED_SPEED", (2000, 2000))
-    script(game, [[click((SCREEN_WIDTH // 2, 300))]] + [[]] * 120 + [[click(feed_minigame.BACK_BUTTON.center)]])
+    script(
+        game,
+        [[click((SCREEN_WIDTH // 2, 300))]]
+        + [[]] * 120
+        + [[click(feed_minigame.BACK_BUTTON.center)]],
+    )
     run(feed_minigame.play_feed_minigame(game))
     assert game.mango_state["hunger"] == 100
 
@@ -154,7 +162,9 @@ def test_tickle_ends_after_enough_tickles(game, monkeypatch):
     monkeypatch.setattr(tickle_minigame, "TARGET", 2)
     monkeypatch.setattr(tickle_minigame.random, "random", lambda: 1.0)  # Mango stays put
     center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
-    script(game, [[key(pygame.K_SPACE)], [click(center)], [click(center)], [], [key(pygame.K_ESCAPE)]])
+    script(
+        game, [[key(pygame.K_SPACE)], [click(center)], [click(center)], [], [key(pygame.K_ESCAPE)]]
+    )
     run(tickle_minigame.play_tickle_minigame(game))
     assert game.mango_state["happiness"] == 70
     assert game.misbehavior_count == 1
@@ -171,13 +181,26 @@ def test_main_loop_runs_a_minigame_and_returns_to_hub(game):
 
 # ---------- Browser saving ----------
 
+
 def test_browser_save_uses_local_storage(monkeypatch, tmp_path):
     store = {}
     fake_storage = types.SimpleNamespace(getItem=store.get, setItem=store.__setitem__)
-    monkeypatch.setitem(sys.modules, "platform", types.SimpleNamespace(window=types.SimpleNamespace(localStorage=fake_storage)))
+    monkeypatch.setitem(
+        sys.modules,
+        "platform",
+        types.SimpleNamespace(window=types.SimpleNamespace(localStorage=fake_storage)),
+    )
     monkeypatch.setattr(db, "IS_WEB", True)
 
-    state = {"hunger": 1, "happiness": 2, "cleanliness": 3, "energy": 4, "health": 5, "age": 6, "last_updated": "x"}
+    state = {
+        "hunger": 1,
+        "happiness": 2,
+        "cleanliness": 3,
+        "energy": 4,
+        "health": 5,
+        "age": 6,
+        "last_updated": "x",
+    }
     db.save_state("ignored", state)
     db.save_score("ignored", 7)
     db.save_score("ignored", 3)

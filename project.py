@@ -5,6 +5,7 @@ CS50P final project.
 
 Runs on the desktop (python project.py) and in the browser via pygbag (main.py).
 """
+
 import asyncio
 import os
 import random
@@ -18,8 +19,19 @@ from api import APIHandler
 from assets import load_backgrounds, load_image, load_mango_sprites
 from audio import AudioManager
 from config import (
-    BLACK, DEFAULT_STATE, FONT_BOLD, FONT_MEDIUM, FPS, GRADIENT_END, GRADIENT_START, IS_WEB, NIGHT_END,
-    NIGHT_START, SCREEN_HEIGHT, SCREEN_WIDTH, SPRITES,
+    BLACK,
+    DEFAULT_STATE,
+    FONT_BOLD,
+    FONT_MEDIUM,
+    FPS,
+    GRADIENT_END,
+    GRADIENT_START,
+    IS_WEB,
+    NIGHT_END,
+    NIGHT_START,
+    SCREEN_HEIGHT,
+    SCREEN_WIDTH,
+    SPRITES,
 )
 from effects import Effects
 from particle_effects import ParticleSystem
@@ -74,7 +86,7 @@ class MangoTamagotchi:
         self.running = True
         self.pending_scene = None  # a mini-game coroutine waiting to run
         self.animation_time = 0.0
-        self.hud_messages = []     # (text, expiry timestamp)
+        self.hud_messages = []  # (text, expiry timestamp)
         self.flash_until = 0.0
 
         self.api_handler = APIHandler()
@@ -353,11 +365,13 @@ class MangoTamagotchi:
         """Day or night sky gradient (cached, since it never changes)."""
         key = "night" if self.is_night else "day"
         if key not in self._gradients:
-            start, end = (NIGHT_START, NIGHT_END) if self.is_night else (GRADIENT_START, GRADIENT_END)
+            start, end = (
+                (NIGHT_START, NIGHT_END) if self.is_night else (GRADIENT_START, GRADIENT_END)
+            )
             surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
             for y in range(SCREEN_HEIGHT):
                 t = y / SCREEN_HEIGHT
-                color = tuple(int(a + (b - a) * t) for a, b in zip(start, end))
+                color = tuple(int(a + (b - a) * t) for a, b in zip(start, end, strict=True))
                 pygame.draw.line(surface, color, (0, y), (SCREEN_WIDTH, y))
             self._gradients[key] = surface
         self.screen.blit(self._gradients[key], (0, 0))
@@ -449,6 +463,7 @@ def notify_page_ready():
         return
     try:
         import platform
+
         platform.window.mango_ready()
     except Exception as e:  # an older page without mango_ready() shouldn't stop the game
         print(f"mango_ready not available: {e}")

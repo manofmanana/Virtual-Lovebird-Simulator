@@ -3,6 +3,7 @@
 Controls: LEFT/RIGHT arrows, or move the mouse / drag a finger. Seeds that hit
 the ground cost a point.
 """
+
 import os
 import random
 
@@ -10,19 +11,26 @@ import pygame
 
 from assets import fit_sprite, load_image
 from config import ACCENT, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, SPRITES, WHITE
-from ui_helpers import BACK_BUTTON, blit_text, draw_back_button, draw_message_panel, draw_modern_progress_bar, glass_panel
+from ui_helpers import (
+    BACK_BUTTON,
+    blit_text,
+    draw_back_button,
+    draw_message_panel,
+    draw_modern_progress_bar,
+    glass_panel,
+)
 
 TARGET = 20
 MANGO_SIZE = (110, 88)
-MANGO_SPEED = 420           # px per second with the arrow keys
-FOLLOW_SPEED = 1000         # px per second when following the mouse / a finger
+MANGO_SPEED = 420  # px per second with the arrow keys
+FOLLOW_SPEED = 1000  # px per second when following the mouse / a finger
 SEED_SIZE = (28, 28)
 GROUND_H = 44
 
 # Difficulty ramps up as Mango fills up: seeds fall faster and come more often
-SEED_SPEED = (150, 210)     # px per second, at the start
-SEED_SPEEDUP = 7            # extra px per second for every seed caught
-SPAWN_EVERY = (1.3, 0.55)   # seconds between seeds: at the start -> near the end
+SEED_SPEED = (150, 210)  # px per second, at the start
+SEED_SPEEDUP = 7  # extra px per second for every seed caught
+SPAWN_EVERY = (1.3, 0.55)  # seconds between seeds: at the start -> near the end
 
 
 def spawn_delay(caught):
@@ -67,8 +75,16 @@ async def play_feed_minigame(game):
     def reset():
         game.effects.clear()
         game.particle_system.clear()
-        return {"x": SCREEN_WIDTH / 2, "target_x": None, "seeds": [], "spawn_in": 0.0,
-                "caught": 0, "started": False, "done": False, "moving": False}
+        return {
+            "x": SCREEN_WIDTH / 2,
+            "target_x": None,
+            "seeds": [],
+            "spawn_in": 0.0,
+            "caught": 0,
+            "started": False,
+            "done": False,
+            "moving": False,
+        }
 
     s = reset()
 
@@ -77,33 +93,66 @@ async def play_feed_minigame(game):
         game.screen.blit(ground, (0, ground_y))
         for seed in s["seeds"]:
             if seed_image:
-                game.screen.blit(seed_image, seed_image.get_rect(center=(int(seed["x"]), int(seed["y"]))))
+                game.screen.blit(
+                    seed_image, seed_image.get_rect(center=(int(seed["x"]), int(seed["y"])))
+                )
             else:
-                pygame.draw.circle(game.screen, (210, 180, 140), (int(seed["x"]), int(seed["y"])), 12)
+                pygame.draw.circle(
+                    game.screen, (210, 180, 140), (int(seed["x"]), int(seed["y"])), 12
+                )
 
         # Mango's "still" pose is drawn mid-flight and his "moving" pose while he waits
         sprite = mango_still if s["moving"] else mango_moving
         if sprite:
             game.screen.blit(sprite, sprite.get_rect(center=(int(s["x"]), mango_y)))
         else:
-            pygame.draw.ellipse(game.screen, (255, 152, 0), pygame.Rect(0, 0, *MANGO_SIZE).move(int(s["x"]) - 55, mango_y - 44))
+            pygame.draw.ellipse(
+                game.screen,
+                (255, 152, 0),
+                pygame.Rect(0, 0, *MANGO_SIZE).move(int(s["x"]) - 55, mango_y - 44),
+            )
 
         # progress toward a full tummy
         hud = pygame.Rect(SCREEN_WIDTH // 2 - 170, 16, 340, 56)
         glass_panel(game.screen, hud, radius=20, alpha=175)
-        blit_text(game.screen, game.small_font, "SEEDS", ACCENT, shadow=False, midleft=(hud.x + 18, hud.centery))
-        draw_modern_progress_bar(game, hud.x + 84, hud.centery - 7, 170, 14, s["caught"], TARGET, (102, 200, 92))
-        blit_text(game.screen, game.font, f"{s['caught']}/{TARGET}", WHITE, shadow=False, midright=(hud.right - 16, hud.centery))
+        blit_text(
+            game.screen,
+            game.small_font,
+            "SEEDS",
+            ACCENT,
+            shadow=False,
+            midleft=(hud.x + 18, hud.centery),
+        )
+        draw_modern_progress_bar(
+            game, hud.x + 84, hud.centery - 7, 170, 14, s["caught"], TARGET, (102, 200, 92)
+        )
+        blit_text(
+            game.screen,
+            game.font,
+            f"{s['caught']}/{TARGET}",
+            WHITE,
+            shadow=False,
+            midright=(hud.right - 16, hud.centery),
+        )
         game.particle_system.draw(game.screen)
         game.effects.draw(game.screen)
 
         draw_back_button(game)
         if not s["started"]:
-            draw_message_panel(game, "Feed Mango", [
-                f"Catch {TARGET} seeds - they speed up!", "Drag your finger, move the mouse, or use the arrows",
-                "Tap or press SPACE to start"], size=(560, 230))
+            draw_message_panel(
+                game,
+                "Feed Mango",
+                [
+                    f"Catch {TARGET} seeds - they speed up!",
+                    "Drag your finger, move the mouse, or use the arrows",
+                    "Tap or press SPACE to start",
+                ],
+                size=(560, 230),
+            )
         elif s["done"]:
-            draw_message_panel(game, "Mango is full!", ["Yum! That hit the spot.", "Tap or press R to play again"])
+            draw_message_panel(
+                game, "Mango is full!", ["Yum! That hit the spot.", "Tap or press R to play again"]
+            )
 
     draw()
     await game.fade(fade_in=True)
@@ -151,8 +200,13 @@ async def play_feed_minigame(game):
             s["spawn_in"] -= dt
             if s["spawn_in"] <= 0:
                 s["spawn_in"] = spawn_delay(s["caught"])
-                s["seeds"].append({"x": random.randint(20, SCREEN_WIDTH - 20), "y": -10.0,
-                                   "speed": seed_speed(s["caught"])})
+                s["seeds"].append(
+                    {
+                        "x": random.randint(20, SCREEN_WIDTH - 20),
+                        "y": -10.0,
+                        "speed": seed_speed(s["caught"]),
+                    }
+                )
 
             mango = pygame.Rect(0, 0, *MANGO_SIZE)
             mango.center = (int(s["x"]), mango_y)
@@ -164,11 +218,20 @@ async def play_feed_minigame(game):
                     s["caught"] += 1
                     s["seeds"].remove(seed)
                     game.audio.play_sfx("chirp")
-                    game.particle_system.add_button_effect(seed_rect.centerx, seed_rect.centery, "feed")
-                    game.effects.float_text(game.large_font, "+1", (seed_rect.centerx, mango.top - 10), (140, 230, 120))
+                    game.particle_system.add_button_effect(
+                        seed_rect.centerx, seed_rect.centery, "feed"
+                    )
+                    game.effects.float_text(
+                        game.large_font, "+1", (seed_rect.centerx, mango.top - 10), (140, 230, 120)
+                    )
                 elif seed["y"] >= ground_y:
                     if s["caught"] > 0:
-                        game.effects.float_text(game.large_font, "-1", (seed_rect.centerx, ground_y - 10), (255, 110, 100))
+                        game.effects.float_text(
+                            game.large_font,
+                            "-1",
+                            (seed_rect.centerx, ground_y - 10),
+                            (255, 110, 100),
+                        )
                     s["caught"] = max(0, s["caught"] - 1)
                     s["seeds"].remove(seed)
 
