@@ -4,6 +4,7 @@ On the desktop everything lives in a SQLite database (see schema.sql).
 In the browser, files written by the game vanish when the page reloads, so
 the same data is kept in the browser's localStorage instead.
 """
+
 import json
 import os
 import sqlite3
@@ -18,8 +19,10 @@ SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.s
 
 # ---------- Browser (localStorage) ----------
 
+
 def _local_storage():
     import platform  # pygbag exposes the browser's window object here
+
     return platform.window.localStorage
 
 
@@ -50,6 +53,7 @@ def _connect(db_path):
 
 
 # ---------- Public API ----------
+
 
 def init_database(db_path):
     """Create the database file and tables if they don't exist yet."""
@@ -85,7 +89,7 @@ def load_state(db_path):
         row = conn.execute(
             f"SELECT {', '.join(STATE_FIELDS)} FROM mango_state ORDER BY id DESC LIMIT 1"
         ).fetchone()
-    return dict(zip(STATE_FIELDS, row)) if row else None
+    return dict(zip(STATE_FIELDS, row, strict=True)) if row else None
 
 
 def save_score(db_path, score):

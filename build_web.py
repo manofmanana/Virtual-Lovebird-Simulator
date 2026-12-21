@@ -6,6 +6,7 @@ pygbag packs every file in the folder it's given, so this copies just the game
     python build_web.py            # output in build/mango/build/web
     python build_web.py --serve    # build, then play at http://localhost:8000
 """
+
 import shutil
 import subprocess
 import sys
@@ -15,7 +16,13 @@ ROOT = Path(__file__).parent
 STAGE = ROOT / "build" / "mango"
 # Every top-level .py file is part of the game except these (tests and tooling)
 NOT_GAME = {"build_web.py", "conftest.py", "test_project.py"}
-ASSET_PATTERNS = ["sprites/*.png", "backgrounds/*.jpg", "backgrounds/*.png", "sounds/*.ogg", "fonts/*.ttf"]
+ASSET_PATTERNS = [
+    "sprites/*.png",
+    "backgrounds/*.jpg",
+    "backgrounds/*.png",
+    "sounds/*.ogg",
+    "fonts/*.ttf",
+]
 WEB_EXTRAS = ["sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
 
 
@@ -37,8 +44,22 @@ def stage():
 
 def main():
     stage()
-    command = [sys.executable, "-m", "pygbag", "--app_name", "mango", "--title", "Mango: The Virtual Lovebird",
-               "--icon", "favicon.png", "--ume_block", "1", "--template", str(ROOT / "web" / "mango.tmpl"), "--build"]
+    command = [
+        sys.executable,
+        "-m",
+        "pygbag",
+        "--app_name",
+        "mango",
+        "--title",
+        "Mango: The Virtual Lovebird",
+        "--icon",
+        "favicon.png",
+        "--ume_block",
+        "1",
+        "--template",
+        str(ROOT / "web" / "mango.tmpl"),
+        "--build",
+    ]
     subprocess.run(command + [str(STAGE)], check=True)
 
     # The loading page's extras: offline cache, install manifest, and icons

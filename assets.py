@@ -1,4 +1,5 @@
 """Loading images once at startup, already scaled to the sizes the game draws them at."""
+
 import os
 
 import pygame
@@ -41,10 +42,13 @@ def load_image(path, alpha=True):
 
 def fit_sprite(image, size):
     """Trim transparent edges, then scale to fit inside size (keeping proportions), centered."""
-    trimmed = image.subsurface(image.get_bounding_rect()).copy() if image.get_bounding_rect().w else image
+    trimmed = (
+        image.subsurface(image.get_bounding_rect()).copy() if image.get_bounding_rect().w else image
+    )
     scale = min(size[0] / trimmed.get_width(), size[1] / trimmed.get_height())
     scaled = pygame.transform.smoothscale(
-        trimmed, (max(1, int(trimmed.get_width() * scale)), max(1, int(trimmed.get_height() * scale)))
+        trimmed,
+        (max(1, int(trimmed.get_width() * scale)), max(1, int(trimmed.get_height() * scale))),
     )
     canvas = pygame.Surface(size, pygame.SRCALPHA)
     canvas.blit(scaled, scaled.get_rect(center=(size[0] // 2, size[1] // 2)))
@@ -57,7 +61,9 @@ def load_backgrounds():
     backgrounds = {}
     for key, filename in files.items():
         image = load_image(os.path.join(BACKGROUNDS, filename), alpha=False)
-        backgrounds[key] = pygame.transform.smoothscale(image, (SCREEN_WIDTH, SCREEN_HEIGHT)) if image else None
+        backgrounds[key] = (
+            pygame.transform.smoothscale(image, (SCREEN_WIDTH, SCREEN_HEIGHT)) if image else None
+        )
     return backgrounds
 
 

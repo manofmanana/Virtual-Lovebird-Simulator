@@ -4,6 +4,7 @@ Browsers won't play sound until the player has clicked or pressed a key, so
 the mixer is started lazily: unlock() is called on the first click/keypress,
 and any music requested before that starts as soon as audio is unlocked.
 """
+
 import os
 
 import pygame

@@ -2,6 +2,7 @@
 
 To play on the desktop instead, run `python project.py`.
 """
+
 import asyncio
 import traceback
 
@@ -14,6 +15,7 @@ def report_crash():
     print(details)
     try:
         import platform
+
         platform.window.mango_error(details)
     except Exception:
         pass
@@ -22,6 +24,7 @@ def report_crash():
 async def main():
     try:
         from project import MangoTamagotchi
+
         game = MangoTamagotchi()
         await game.run()
     except Exception:
